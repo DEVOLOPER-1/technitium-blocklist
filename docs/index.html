@@ -192,10 +192,14 @@
 "use strict";
 const OWNER = "DEVOLOPER-1";
 const REPO  = "technitium-blocklist";
-const BRANCH = "main";
+const BRANCH = "main";                       // config and scripts live here
+const LIST_BRANCH = "dist";                  // generated lists live here, not on main
+const RELEASE_TAG = "blocklist";
 const WORKFLOW = "build.yml";
 
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+const LIST_RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${LIST_BRANCH}`;
+const RELEASE = `https://github.com/${OWNER}/${REPO}/releases/download/${RELEASE_TAG}`;
 const YAML_PATH = "config/sources.yaml";
 const ALLOW_PATH = "config/allowlist.txt";
 const FULL_PATH = "technitium-blocklist.txt";
@@ -332,7 +336,7 @@ async function loadRemote() {
 
 async function loadReport() {
   try {
-    const res = await fetch(`${RAW}/${REPORT_PATH}?t=${Date.now()}`);
+    const res = await fetch(`${LIST_RAW}/${REPORT_PATH}?t=${Date.now()}`);
     if (!res.ok) return;
     state.report = await res.json();
     renderReport();
@@ -401,13 +405,15 @@ function render() {
   $("srcCount").textContent = `${on} on / ${state.model.sources.length}`;
   $("repoLine").innerHTML = `github.com/<a href="https://github.com/${OWNER}/${REPO}" target="_blank" rel="noopener">${OWNER}/${REPO}</a>
      · <a href="https://github.com/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}" target="_blank" rel="noopener">runs</a>
-     · <a href="${RAW}/${FULL_PATH}" target="_blank" rel="noopener">raw list</a>`;
-  $("rawUrl").value = `${RAW}/${FULL_PATH}`;
-  $("lnkRaw").href = `${RAW}/${FULL_PATH}`;
-  $("rawUrlCompact").value = `${RAW}/${COMPACT_PATH}`;
-  $("lnkCompact").href = `${RAW}/${COMPACT_PATH}`;
-  $("rawUrlAdblock").value = `${RAW}/${ADBLOCK_PATH}`;
-  $("lnkAdblock").href = `${RAW}/${ADBLOCK_PATH}`;
+     · <a href="${LIST_RAW}/${FULL_PATH}" target="_blank" rel="noopener">raw list</a>`;
+  /* Copy box gets the release asset (what the README recommends); "open" shows the
+     no-redirect dist copy so the file can be inspected in the browser. */
+  $("rawUrl").value = `${RELEASE}/${FULL_PATH}`;
+  $("lnkRaw").href = `${LIST_RAW}/${FULL_PATH}`;
+  $("rawUrlCompact").value = `${RELEASE}/${COMPACT_PATH}`;
+  $("lnkCompact").href = `${LIST_RAW}/${COMPACT_PATH}`;
+  $("rawUrlAdblock").value = `${RELEASE}/${ADBLOCK_PATH}`;
+  $("lnkAdblock").href = `${LIST_RAW}/${ADBLOCK_PATH}`;
   $("yaml").value = toYaml(state.model);
   renderRows();
   checkRoundTrip();
