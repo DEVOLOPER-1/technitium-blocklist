@@ -34,6 +34,9 @@ https://raw.githubusercontent.com/DEVOLOPER-1/technitium-blocklist/dist/techniti
 https://raw.githubusercontent.com/DEVOLOPER-1/technitium-blocklist/dist/technitium-blocklist.txt
 ```
 
+The lists are generated artefacts and never live on `main`, so a raw URL that points at
+`main` returns 404. Only the `dist` branch and the release assets carry them.
+
 Each resolver refreshes on its own schedule — Technitium every 24 h (`Settings →
 Blocking → Block List URLs`), Pi-hole on `pihole -g`, AdGuard Home on its configured
 interval. No script has to run on the DNS host; the URL is enough.
