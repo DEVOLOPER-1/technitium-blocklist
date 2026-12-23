@@ -437,7 +437,7 @@ def main(argv=None) -> int:
             lines.append("# Technitium treats identically (blocked zone match walks parents).")
         if kind == "adblock":
             lines.append("# Adblock/ABP syntax (||domain^). One rule blocks the domain and every")
-            lines.append("# subdomain, so parents cover children: use this with Pi-hole v6,")
+            lines.append("# subdomain, so parents cover children: use this with Pi-hole 5.22+,")
             lines.append("# AdGuard Home/DNS, uBlock Origin or Technitium.")
         lines.append("# Generated file - edit config/sources.yaml, not this list.")
         lines.append("# Format: one entry per line. Upstream lists keep their own licences.")
@@ -455,7 +455,7 @@ def main(argv=None) -> int:
 
     adblock_written = bool(compact and adblock_name)
     if adblock_written:
-        # ABP engines (Pi-hole v6, AdGuard Home/DNS, uBlock) match ||d^ against the
+        # ABP engines (Pi-hole 5.22+, AdGuard Home/DNS, uBlock) match ||d^ against the
         # domain and every subdomain, so the compacted set is the right input: the
         # result covers the same names as the full list.
         with open(os.path.join(args.outdir, adblock_name), "w", encoding="utf-8", newline="\n") as fh:
