@@ -28,8 +28,26 @@ if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
   have_release=true
 fi
 
-if [ -n "$old_hash" ] && [ "$old_hash" = "$new_hash" ] && [ "$have_release" = true ]; then
-  echo "content unchanged ($new_hash) and release exists - nothing to publish"
+publish=false
+if [ -z "$old_hash" ] || [ "$old_hash" != "$new_hash" ] || [ "$have_release" = false ]; then
+  publish=true
+fi
+
+# content_sha256 covers the domain body only, so an edit to a file header would read as
+# "nothing changed" forever. Compare the published byte sizes as well.
+if [ "$publish" = false ]; then
+  while read -r name size; do
+    [ -n "$name" ] || continue
+    here=$(wc -c < "$OUT/$name" 2>/dev/null || echo missing)
+    if [ "$here" != "$size" ]; then
+      echo "size differs for $name: published $size, local $here"
+      publish=true
+    fi
+  done <<< "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"')"
+fi
+
+if [ "$publish" = false ]; then
+  echo "content and sizes unchanged ($new_hash) - nothing to publish"
   exit 0
 fi
 
