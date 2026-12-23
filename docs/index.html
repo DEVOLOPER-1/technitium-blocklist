@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Technitium blocklist — source editor</title>
+<title>Technitium blocklist editor</title>
 <style>
   :root{
     --bg:#0f1216; --panel:#161b22; --panel-2:#1c232c; --line:#2a323d;
@@ -62,7 +62,7 @@
 <body>
 <header>
   <div>
-    <h1>Technitium blocklist — source editor</h1>
+    <h1>Technitium blocklist editor</h1>
     <div class="sub" id="repoLine">loading…</div>
   </div>
   <div style="margin-left:auto" class="row">
@@ -75,7 +75,7 @@
 <div class="wrap">
 
   <div class="card">
-    <h2>Published list (use this URL in Technitium)</h2>
+    <h2>Published lists (copy one into your resolver)</h2>
     <div class="body">
       <div class="row">
         <span class="pill" style="min-width:64px;text-align:center">full</span>
@@ -153,7 +153,7 @@
 
     <div class="card">
       <h2>Build report</h2>
-      <div class="body" id="report"><div class="hint">no report yet — run a build</div></div>
+      <div class="body" id="report"><div class="hint">no report yet: run a build</div></div>
     </div>
   </div>
 
@@ -376,7 +376,7 @@ function renderReport() {
       const names = new Set(dead.map((d) => d.name));
       state.model.sources.forEach((s) => { if (names.has(s.name)) s.enabled = false; });
       render();
-      say(`disabled ${names.size} redundant sources — press Save to publish`, "ok");
+      say(`disabled ${names.size} redundant sources. Press Save to publish`, "ok");
     };
   }
   renderRows();
@@ -499,7 +499,7 @@ async function runBuild() {
   try {
     await gh(`/actions/workflows/${WORKFLOW}/dispatches`,
       { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
-    say("build queued — refreshing status…");
+    say("build queued, refreshing status…");
     poll();
   } catch (e) { say("dispatch failed: " + e.message, "err"); }
 }
@@ -551,7 +551,7 @@ $("btnAdd").onclick = () => {
   state.model.sources.push({ name, url, category: cat, enabled: true, optional: false, note: "" });
   $("newName").value = $("newUrl").value = $("newCat").value = "";
   render();
-  say(`added ${name} — press Save to publish`, "ok");
+  say(`added ${name}. Press Save to publish`, "ok");
 };
 $("filter").oninput = renderRows;
 $("catFilter").onchange = renderRows;
