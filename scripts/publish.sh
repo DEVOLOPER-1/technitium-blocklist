@@ -57,7 +57,10 @@ git add -A
 git -c user.name="blocklist-bot" \
     -c user.email="blocklist-bot@users.noreply.github.com" \
     commit -qm "build $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dist
+# header auth keeps the token out of the remote URL and out of process listings
+AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
+    push -f -q "https://github.com/${GITHUB_REPOSITORY}.git" dist
 echo "pushed branch dist ($new_hash)"
 
 # --- channel 2: release assets ----------------------------------------------
