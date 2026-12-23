@@ -22,7 +22,7 @@ Pick the row for your resolver and paste that URL into its blocklist settings.
 | **Pi-hole before FTL 5.22** | `technitium-blocklist.txt` | no ABP parsing before March 2023 |
 | Anything exact-match only | `technitium-blocklist.txt` | 1:1 copy of what upstream lists say |
 
-Two channels carry identical bytes — use whichever is convenient:
+Two channels carry identical bytes. Use whichever is convenient:
 
 ```
 # Release assets (recommended: no 100 MiB cap, bandwidth not metered)
@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/DEVOLOPER-1/technitium-blocklist/dist/techniti
 The lists are generated artefacts and never live on `main`, so a raw URL that points at
 `main` returns 404. Only the `dist` branch and the release assets carry them.
 
-Each resolver refreshes on its own schedule — Technitium every 24 h (`Settings →
+Each resolver refreshes on its own schedule: Technitium every 24 h (`Settings →
 Blocking → Block List URLs`), Pi-hole on `pihole -g`, AdGuard Home on its configured
 interval. No script has to run on the DNS host; the URL is enough.
 
@@ -69,7 +69,7 @@ That gives three files with three purposes:
 * **`technitium-blocklist-adblock.txt`** is that same compact set written as
   <code>&#124;&#124;domain^</code>. On ABP-aware engines one rule covers the whole subtree, so
   the file has fewer entries than the full list and still blocks at least as much.
-* **`technitium-blocklist.txt`** is the honest 1:1 record: every unique domain exactly as
+* **`technitium-blocklist.txt`** is the plain 1:1 record: every unique domain exactly as
   upstream wrote it, with no assumption about parent matching. Use it for exact-match
   engines, for auditing, or when comparing against upstream counts.
 
@@ -98,9 +98,9 @@ safety drops              0
 
 `build-report.json`, published on the same channels, breaks that down per source: entries
 parsed, unique contribution, duplicates, invalid lines. Some lists are largely redundant
-by design — `hagezi-ultimate` overlaps the individual hagezi lists, which is what makes it
-useful as insurance against a sub-list being renamed — and the report shows the overlap
-instead of leaving it to guesswork. Sources that contribute nothing can be switched off
+by design (`hagezi-ultimate` overlaps the individual hagezi lists, which is what makes it
+useful as insurance against a sub-list being renamed), and the report shows the overlap
+rather than leaving it to guesswork. Sources that contribute nothing can be switched off
 without changing the union.
 
 ## How the pipeline works
@@ -168,7 +168,7 @@ Web editor: <https://devoloper-1.github.io/technitium-blocklist/>
 * **Run build now** dispatches the workflow and polls the run status.
 * The *Build report* panel shows parsed / unique / redundant per source, and can disable
   every source that contributes nothing in one click.
-* The **allowlist** tab edits `config/allowlist.txt` — domains that must never be blocked
+* The **allowlist** tab edits `config/allowlist.txt`: domains that must never be blocked
   (children included), the clean way to kill a false positive without patching the merge.
 * *Raw YAML* is an escape hatch; the editor checks a parse → generate → parse round-trip
   before it will save.
@@ -180,7 +180,7 @@ by hand.
 
 ## Forking
 
-1. Fork, then edit `config/sources.yaml` — or point the `OWNER`/`REPO` constants in
+1. Fork, then edit `config/sources.yaml`, or point the `OWNER`/`REPO` constants in
    `docs/index.html` at the fork so the editor follows it.
 2. Enable Pages for the fork: *Settings → Pages → main → /docs*.
 3. Nothing else: the workflow uses the built-in `GITHUB_TOKEN`, no secrets to add.
