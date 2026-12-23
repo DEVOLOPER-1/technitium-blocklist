@@ -4,8 +4,10 @@
 
 A single, deduplicated DNS blocklist compiled daily from 34 public lists, published in
 three formats so the same data works on **Technitium**, **Pi-hole**, **AdGuard Home** and
-**uBlock Origin**. Rebuilt every day at 03:17 UTC by GitHub Actions, verified before
-publication, and served over two independent channels.
+**uBlock Origin**. Rebuilt daily by GitHub Actions and verified before publication, then
+served over two independent channels. The workflow is scheduled for 03:17 UTC; GitHub
+often starts scheduled runs hours later, so the timestamp inside each file is the real
+build time.
 
 ## Quick start
 
@@ -13,7 +15,7 @@ Pick the row for your resolver and paste that URL into its blocklist settings.
 
 | Resolver | File | Why |
 |---|---|---|
-| **Technitium** | `technitium-blocklist-compact.txt` | recommended: same blocking, ~37 % fewer entries |
+| **Technitium** | `technitium-blocklist-compact.txt` | recommended: same blocking, ~40 % fewer entries |
 | **Pi-hole (FTL 5.22+)** | `technitium-blocklist-adblock.txt` | ABP rules cover subdomains |
 | **AdGuard Home / AdGuard DNS** | `technitium-blocklist-adblock.txt` | ABP rules cover subdomains |
 | **uBlock Origin** | `technitium-blocklist-adblock.txt` | browser extension, ABP is native |
@@ -75,9 +77,9 @@ Sizes at the time of writing (they drift daily):
 
 | File | Format | Entries | Size |
 |---|---|---:|---:|
-| `technitium-blocklist.txt` | one domain per line | 4.63 M | 90 MB |
-| `technitium-blocklist-compact.txt` | one domain per line, a parent covers its children | 2.91 M | 54 MB |
-| `technitium-blocklist-adblock.txt` | <code>&#124;&#124;domain^</code> | 2.91 M | 63 MB |
+| `technitium-blocklist.txt` | one domain per line | 4.23 M | 83 MB |
+| `technitium-blocklist-compact.txt` | one domain per line, a parent covers its children | 2.55 M | 47 MB |
+| `technitium-blocklist-adblock.txt` | <code>&#124;&#124;domain^</code> | 2.55 M | 55 MB |
 
 Every file starts with a `#` comment header carrying the build time, source count and
 entry count. Technitium, Pi-hole and AdGuard Home all treat `#` lines as comments.
@@ -88,10 +90,10 @@ Compiled from 34 enabled sources covering ads, tracking, malware, phishing, tele
 spam and abused TLDs. A typical build:
 
 ```
-domains parsed            6,273,342
-unique after dedupe       4,628,781     1,644,561 duplicates removed (26 %)
-compact (parents subsume) 2,913,148     -1,715,633 (-37 %)
-safety drops              1             (com.cn inside a malware feed)
+domains parsed            5,758,267
+unique after dedupe       4,234,928     1,523,339 duplicates removed (26 %)
+compact (parents subsume) 2,545,925     -1,689,003 (-40 %)
+safety drops              0
 ```
 
 `build-report.json`, published on the same channels, breaks that down per source: entries
@@ -108,7 +110,7 @@ config/sources.yaml ──┐
 config/allowlist.txt ─┼─> fetch ─> parse ─> normalise ─> guard ─> dedupe ─> compact ─> dist/
                       │                                    │
                       └──────────── verify <───────────────┘
-.github/workflows/build.yml   daily 03:17 UTC · manual · on config change
+.github/workflows/build.yml   cron 03:17 UTC · manual · on config change
 ```
 
 1. **Fetch** — stdlib `urllib`, three retries with backoff, 120 s timeout per source.
@@ -219,9 +221,9 @@ of daily blobs.
 
 ## Limits and caveats
 
-* **Memory.** Technitium keeps its block-list zone in memory; 4.6 M entries costs roughly
-  1 GB of RAM and ~30 s of load. Prefer the compact file. Dropping
-  `blocklistproject-malware` alone removes ~2.3 M entries.
+* **Memory.** Technitium keeps its block-list zone in memory, and the full list is 4.2 M
+  entries: budget roughly 1 GB of RAM. Prefer the compact file. Dropping
+  `blocklistproject-malware` alone removes about 2.4 M entries.
 * **Whole-TLD blocks.** The spam-TLD list blocks entire TLDs by design. It is the first
   thing to suspect if a legitimate site breaks.
 * **Newly-registered domains.** NRD feeds are high false-positive by nature, so they ship
