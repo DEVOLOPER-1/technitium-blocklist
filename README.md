@@ -57,9 +57,9 @@ interprets a rule, and that decides whether a parent entry also covers its subdo
 Sources: [AdGuard DNS rule syntax](https://adguard-dns.io/kb/general/dns-filtering-syntax/)
 says of a bare domain rule: "blocks the `example.org` domain but not its subdomains";
 Pi-hole's [domain database documentation](https://docs.pi-hole.net/database/domain-database/)
-and the ABP parsing added in FTL 5.22 (March 2023) confirm the same split. Technitium differs because
-`BlockListZoneManager.IsZoneBlocked` walks `GetParentZone`, so a blocked parent covers
-every name beneath it.
+and the ABP parsing added in FTL 5.22 (March 2023) confirm the same split. Technitium
+differs because `BlockListZoneManager.IsZoneBlocked` walks `GetParentZone`, so a blocked
+parent covers every name beneath it.
 
 That gives three files with three purposes:
 
